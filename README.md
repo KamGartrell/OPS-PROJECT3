@@ -18,24 +18,24 @@ A C-based, shell-like utility for reading, navigating, and modifying FAT32 file 
 - **Assigned to**: Kameryn Gartrell
 
 ### Part 3: Create
-- **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown
+- **Responsibilities**: Wrote the shared FAT/directory helpers (`dirutil`): FAT writes to every FAT copy, free-cluster allocation, FSInfo free count upkeep, directory entry lookup, free-slot search (growing the directory when full) and 8.3 name conversion. Implemented `mkdir` (allocates a cluster and writes `.`/`..`) and `creat` (0-byte file entry).
+- **Assigned to**: Matthew Chen
 
 ### Part 4: Read
-- **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown, Jane Smith
+- **Responsibilities**: Implemented the open file table (max 10 files, keyed by directory cluster + name) and the `open`, `close`, `lsof`, `lseek` and `read` commands. `read` follows the FAT cluster chain and clamps reads to the end of the file.
+- **Assigned to**: Matthew Chen
 
 ### Part 5: Update
 - **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown, Jane Smith
+- **Assigned to**: Tyler Dussault
 
 ### Part 6: Delete
 - **Responsibilities**: [Description]
-- **Assigned to**: Jane Smith
+- **Assigned to**: Tyler Dussault
 
 ### Extra Credit
 - **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown
+- **Assigned to**: Tyler Dussault
 
 ## File Listing
 ```
@@ -43,12 +43,20 @@ filesys/
 │
 ├── src/
 │ ├── lexer.c
-│ └── fat32.c
+│ ├── fat32.c
+│ ├── dirutil.c
+│ ├── create.c
+│ ├── openfiles.c
+│ ├── read.c
 │ └── main.c
 │
 ├── include/
-│ └── lexer.h
-│ └── fat32.h
+│ ├── lexer.h
+│ ├── fat32.h
+│ ├── dirutil.h
+│ ├── create.h
+│ ├── openfiles.h
+│ └── read.h
 │
 ├── README.md
 └── Makefile
