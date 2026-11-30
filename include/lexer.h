@@ -10,8 +10,8 @@ typedef struct {
 } tokenlist;
 
 // Function declarations for token management
-char * get_input(void);
-tokenlist * get_tokens(char *input);
-tokenlist * new_tokenlist(void);
-void add_token(tokenlist *tokens, char *item);
-void free_tokens(tokenlist *tokens);
+char * getInput(void);
+tokenlist * getTokens(char *input);
+tokenlist * newTokenlist(void);
+void addToken(tokenlist *tokens, char *item);
+void freeTokens(tokenlist *tokens);

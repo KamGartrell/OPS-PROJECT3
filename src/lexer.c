@@ -66,7 +66,7 @@ tokenlist *getTokens(char *input) {
 
 // Function to free the memory allocated for a tokenlist
 void freeTokens(tokenlist *tokens) {
-	for (int i = 0; i < tokens->size; i++)
+	for (size_t i = 0; i < tokens->size; i++)
 		free(tokens->items[i]);
 	free(tokens->items);
 	free(tokens);
