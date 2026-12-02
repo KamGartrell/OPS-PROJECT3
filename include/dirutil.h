@@ -5,6 +5,9 @@
 // Attribute for a regular file (archive bit set, as created by most OSes)
 #define ATTR_ARCHIVE   0x20
 
+// Most long-name entries that can belong to one short entry (255 characters, 13 per entry)
+#define MAX_LONG_NAME_ENTRIES 20
+
 // Size of a directory entry on disk and the value written to mark end-of-chain
 #define DIR_ENTRY_SIZE 32
 #define FAT_EOC        0x0FFFFFFF
@@ -33,3 +36,6 @@ int writeEntry(const DirLoc *loc);
 void fillEntry(DIR *entry, const unsigned char name[11], unsigned char attr,
                unsigned int firstCluster, unsigned int size);
 unsigned int entryFirstCluster(const DIR *entry);
+void stampModified(DIR *entry);
+int deleteLongNameEntries(unsigned int dirCluster, const DirLoc *shortLoc);
+

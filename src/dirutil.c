@@ -223,6 +223,46 @@ int findFreeSlot(unsigned int dirCluster, DirLoc *loc) {
     return 0;
 }
 
+// Marks the long-name entries that directly precede the short entry at shortLoc as deleted,
+// so they are not left behind as orphans. dirCluster is the first cluster of the directory
+// that holds the entry. Returns 0 on success (or if there are none), -1 on an I/O error.
+int deleteLongNameEntries(unsigned int dirCluster, const DirLoc *shortLoc) {
+    unsigned int entries_per_clus = bytesPerCluster() / DIR_ENTRY_SIZE;
+    unsigned int cluster = dirCluster;
+    DirLoc run[MAX_LONG_NAME_ENTRIES];
+    unsigned int runLength = 0;
+    DIR entry;
+
+    while (cluster >= 2 && cluster < EOC_THRESHOLD) {
+        for (unsigned int i = 0; i < entries_per_clus; i++) {
+            fseek(fp, clusterToOffset(cluster) + (long)i * DIR_ENTRY_SIZE, SEEK_SET);
+            if (fread(&entry, sizeof(DIR), 1, fp) != 1) {
+                return -1;
+            }
+            if (cluster == shortLoc->cluster && i == shortLoc->index) {
+                for (unsigned int k = 0; k < runLength; k++) {
+                    run[k].entry.DIR_Name[0] = 0xE5;
+                    if (writeEntry(&run[k]) != 0) {
+                        return -1;
+                    }
+                }
+                return 0;
+            }
+            if (entry.DIR_Name[0] != 0xE5 && (entry.DIR_Attr & 0x3F) == ATTR_LONG_NAME &&
+                runLength < MAX_LONG_NAME_ENTRIES) {
+                run[runLength].entry = entry;
+                run[runLength].cluster = cluster;
+                run[runLength].index = i;
+                runLength++;
+            } else {
+                runLength = 0;  // the run only counts if it sits right before the short entry
+            }
+        }
+        cluster = getNextCluster(cluster);
+    }
+    return 0;
+}
+
 // Writes loc->entry to the position described by loc
 int writeEntry(const DirLoc *loc) {
     long offset = clusterToOffset(loc->cluster) + (long)loc->index * DIR_ENTRY_SIZE;
@@ -234,19 +274,26 @@ int writeEntry(const DirLoc *loc) {
     return 0;
 }
 
+// Returns the current local time in FAT date and time format
+static void currentDosDateTime(unsigned short *date, unsigned short *timeOfDay) {
+    time_t now = time(NULL);
+    struct tm *t = localtime(&now);
+
+    *date = 0x21;  // 1980-01-01 fallback
+    *timeOfDay = 0;
+    if (t != NULL && t->tm_year >= 80) {
+        *date = (unsigned short)(((t->tm_year - 80) << 9) | ((t->tm_mon + 1) << 5) | t->tm_mday);
+        *timeOfDay = (unsigned short)((t->tm_hour << 11) | (t->tm_min << 5) | (t->tm_sec / 2));
+    }
+}
+
 // Builds a directory entry with the current time as its timestamps
 void fillEntry(DIR *entry, const unsigned char name[11], unsigned char attr,
                unsigned int firstCluster, unsigned int size) {
-    time_t now = time(NULL);
-    struct tm *t = localtime(&now);
-    unsigned short date = 0x21;  // 1980-01-01 fallback
-    unsigned short tm = 0;
+    unsigned short date;
+    unsigned short tm;
 
-    if (t != NULL && t->tm_year >= 80) {
-        date = (unsigned short)(((t->tm_year - 80) << 9) | ((t->tm_mon + 1) << 5) | t->tm_mday);
-        tm = (unsigned short)((t->tm_hour << 11) | (t->tm_min << 5) | (t->tm_sec / 2));
-    }
-
+    currentDosDateTime(&date, &tm);
     memset(entry, 0, sizeof(DIR));
     memcpy(entry->DIR_Name, name, 11);
     entry->DIR_Attr = attr;
@@ -258,4 +305,15 @@ void fillEntry(DIR *entry, const unsigned char name[11], unsigned char attr,
     entry->DIR_FstClusHi = (unsigned short)(firstCluster >> 16);
     entry->DIR_FstClusLo = (unsigned short)(firstCluster & 0xFFFF);
     entry->DIR_FileSize = size;
+}
+
+// Sets the last write time and last access date of an entry to the current time
+void stampModified(DIR *entry) {
+    unsigned short date;
+    unsigned short tm;
+
+    currentDosDateTime(&date, &tm);
+    entry->DIR_WrtTime = tm;
+    entry->DIR_WrtDate = date;
+    entry->DIR_LstAccDate = date;
 }

@@ -1,8 +1,10 @@
 #include "create.h"
+#include "delete.h"
 #include "fat32.h"
 #include "lexer.h"
 #include "openfiles.h"
 #include "read.h"
+#include "update.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,6 +65,14 @@ int main(int argc, char *argv[]) {
                 wrapper(cmdLseek, tokens);
             } else if (strcmp(cmd, "read") == 0) {
                 wrapper(cmdRead, tokens);
+            } else if (strcmp(cmd, "write") == 0) {
+                wrapper(cmdWrite, tokens);
+            } else if (strcmp(cmd, "mv") == 0) {
+                wrapper(cmdMv, tokens);
+            } else if (strcmp(cmd, "rm") == 0) {
+                wrapper(cmdRm, tokens);
+            } else if (strcmp(cmd, "rmdir") == 0) {
+                wrapper(cmdRmdir, tokens);
             } else {
                 printf("Error: unknown command '%s'.\n", cmd);
             }
