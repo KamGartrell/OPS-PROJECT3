@@ -111,8 +111,8 @@ void cmdls(tokenlist *tokens) {
             if (entry.DIR_Name[0] == 0x00) {
                 return;
             }
-            if (entry.DIR_Name[0] == 0xE5 ||
-                entry.DIR_Attr == ATTR_LONG_NAME) {
+            // Skip deleted entries, long-name entries and the volume label
+            if (entry.DIR_Name[0] == 0xE5 || (entry.DIR_Attr & ATTR_VOLUME_ID)) {
                 continue;
             }
 
@@ -165,8 +165,8 @@ void cmdCd(tokenlist *tokens) {
                 printf("Error: %s does not exist.\n", dirname);
                 return;
             }
-            if (entry.DIR_Name[0] == 0xE5 ||
-                entry.DIR_Attr == ATTR_LONG_NAME) {
+            // Skip deleted entries, long-name entries and the volume label
+            if (entry.DIR_Name[0] == 0xE5 || (entry.DIR_Attr & ATTR_VOLUME_ID)) {
                 continue;
             }
 

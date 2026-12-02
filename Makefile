@@ -1,31 +1,37 @@
 SRC := src
 OBJ := obj
 BIN := bin
-EXECUTABLE:= filesys
+EXECUTABLE := filesys
+IMG ?= fat32.img
 
 SRCS := $(wildcard $(SRC)/*.c)
 OBJS := $(patsubst $(SRC)/%.c,$(OBJ)/%.o,$(SRCS))
+DEPS := $(OBJS:.o=.d)
 INCS := -Iinclude/
 DIRS := $(OBJ)/ $(BIN)/
 EXEC := $(BIN)/$(EXECUTABLE)
 
 CC := gcc
-CFLAGS := -g -Wall -std=c99 $(INCS)
+CFLAGS := -g -Wall -std=c99 -MMD -MP $(INCS)
 LDFLAGS :=
 
 all: $(EXEC)
 
 $(EXEC): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(EXEC)
+	$(CC) $(OBJS) -o $(EXEC) $(LDFLAGS)
 
 $(OBJ)/%.o: $(SRC)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# Usage: make run IMG=path/to/fat32.img
 run: $(EXEC)
-	$(EXEC)
+	$(EXEC) $(IMG)
 
 clean:
-	rm $(OBJ)/*.o $(EXEC)
+	rm -f $(OBJ)/*.o $(OBJ)/*.d $(EXEC)
+
+# Rebuild objects when a header they include changes
+-include $(DEPS)
 
 $(shell mkdir -p $(DIRS))
 

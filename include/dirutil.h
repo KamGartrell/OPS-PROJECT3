@@ -4,7 +4,6 @@
 
 // Attribute for a regular file (archive bit set, as created by most OSes)
 #define ATTR_ARCHIVE   0x20
-#define ATTR_VOLUME_ID 0x08
 
 // Size of a directory entry on disk and the value written to mark end-of-chain
 #define DIR_ENTRY_SIZE 32

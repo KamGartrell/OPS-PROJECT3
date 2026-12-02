@@ -1,17 +1,21 @@
 #include "lexer.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-// Function to read a line of input from the user, handling lines longer than 4 characters
+// Function to read a line of input from the user, handling lines longer than 4 characters.
+// Returns NULL when the end of the input is reached and no more data is available.
 char *getInput(void) {
 	char *buffer = NULL;
 	int bufsize = 0;
+	int gotData = 0;
 	char line[5];
 
 	// Read input in chunks of 4 characters until a newline is encountered
 	while (fgets(line, 5, stdin) != NULL) {
 		int addBy = 0;
+		gotData = 1;
 		char *newln = strchr(line, '\n');
 		if (newln != NULL)
 			addBy = newln - line;
@@ -22,6 +26,9 @@ char *getInput(void) {
 		bufsize += addBy;
 		if (newln != NULL)
 			break;
+	}
+	if (!gotData) {
+		return NULL;
 	}
 	buffer = (char *)realloc(buffer, bufsize + 1);
 	buffer[bufsize] = 0;
@@ -49,18 +56,37 @@ void addToken(tokenlist *tokens, char *item) {
 	tokens->size += 1;
 }
 
-// Function to tokenize the input string into a tokenlist
+// Function to tokenize the input string into a tokenlist.
+// Tokens are separated by whitespace. Text inside double quotes is kept together as a
+// single token (spaces included) and the quotes themselves are not part of the token.
 tokenlist *getTokens(char *input) {
-	char *buf = (char *)malloc(strlen(input) + 1);
-	strcpy(buf, input);
+	size_t len = strlen(input);
+	char *tok = (char *)malloc(len + 1);
 	tokenlist *tokens = newTokenlist();
-	char *tok = strtok(buf, " ");
-	while (tok != NULL)
-	{
+	size_t i = 0;
+
+	while (i < len) {
+		size_t n = 0;
+
+		while (i < len && isspace((unsigned char)input[i]))
+			i++;
+		if (i >= len)
+			break;
+
+		if (input[i] == '"') {
+			i++;  // skip the opening quote
+			while (i < len && input[i] != '"')
+				tok[n++] = input[i++];
+			if (i < len)
+				i++;  // skip the closing quote
+		} else {
+			while (i < len && !isspace((unsigned char)input[i]))
+				tok[n++] = input[i++];
+		}
+		tok[n] = '\0';
 		addToken(tokens, tok);
-		tok = strtok(NULL, " ");
 	}
-	free(buf);
+	free(tok);
 	return tokens;
 }
 

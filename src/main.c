@@ -28,6 +28,11 @@ int main(int argc, char *argv[]) {
         }
 
         char *input = getInput();
+        if (input == NULL) {
+            // End of input (e.g. Ctrl-D): leave the shell like "exit" would
+            printf("\n");
+            break;
+        }
         tokenlist *tokens = getTokens(input);
 
         // Process the command based on the first token

@@ -6,6 +6,7 @@
 
 // FAT32 Constants
 #define ATTR_DIRECTORY 0x10
+#define ATTR_VOLUME_ID 0x08
 #define ATTR_LONG_NAME 0x0F
 #define EOC_THRESHOLD  0x0FFFFFF8
 
