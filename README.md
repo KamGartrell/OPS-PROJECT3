@@ -26,16 +26,14 @@ A C-based, shell-like utility for reading, navigating, and modifying FAT32 file 
 - **Assigned to**: Matthew Chen
 
 ### Part 5: Update
-- **Responsibilities**: [Description]
+- **Responsibilities**: Implemented `write` (writes a quoted string at the open file's offset, growing the cluster chain and updating the directory entry as needed) and `mv` (renames an entry or moves it into a directory, updating `..` for moved directories and removing leftover long-name entries). Added quoted-argument parsing to the tokenizer.
 - **Assigned to**: Tyler Dussault
 
 ### Part 6: Delete
-- **Responsibilities**: [Description]
+- **Responsibilities**: Implemented `rm` (removes the directory entry and frees the file's cluster chain) and `rmdir` (removes an empty directory with no opened files inside), with errors for missing, wrong-type and opened targets.
 - **Assigned to**: Tyler Dussault
 
 ### Extra Credit
-- **Responsibilities**: [Description]
-- **Assigned to**: Tyler Dussault
 
 ## File Listing
 ```
@@ -48,10 +46,14 @@ filesys/
 │ ├── create.c
 │ ├── openfiles.c
 │ ├── read.c
+│ ├── update.c
+│ ├── delete.c
 │ └── main.c
 │
 ├── include/
 │ ├── lexer.h
+| ├── update.h
+| ├── delete.h
 │ ├── fat32.h
 │ ├── dirutil.h
 │ ├── create.h
@@ -80,14 +82,7 @@ make run
 This will run the program ...
 
 ## Bugs
-- **Bug 1**: This is bug 1.
-- **Bug 2**: This is bug 2.
-- **Bug 3**: This is bug 3.
 
 ## Extra Credit
-- **Extra Credit 1**: [Extra Credit Option]
-- **Extra Credit 2**: [Extra Credit Option]
-- **Extra Credit 3**: [Extra Credit Option]
 
 ## Considerations
-[Description]
