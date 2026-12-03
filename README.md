@@ -33,8 +33,6 @@ A C-based, shell-like utility for reading, navigating, and modifying FAT32 file 
 - **Responsibilities**: Implemented `rm` (removes the directory entry and frees the file's cluster chain) and `rmdir` (removes an empty directory with no opened files inside), with errors for missing, wrong-type and opened targets.
 - **Assigned to**: Tyler Dussault
 
-### Extra Credit
-
 ## File Listing
 ```
 filesys/
@@ -62,27 +60,27 @@ filesys/
 │
 ├── README.md
 └── Makefile
-```
+
 ## How to Compile & Execute
 
+```
 ### Requirements
-- **Compiler**: e.g., `gcc` for C/C++, `rustc` for Rust.
-- **Dependencies**: List any libraries or frameworks necessary (rust only).
+- **Compiler**: `gcc` (C99 standard)
+- **Dependencies**: Standard C library only
 
 ### Compilation
-For a C/C++ example:
 ```bash
 make
 ```
-This will build the executable in ...
+This compiles all source files in `src/` and produces the `filesys` executable in the `bin/` directory. To remove object files and the executable, run `make clean`.
+
 ### Execution
 ```bash
-make run
+./bin/filesys [FAT32_IMAGE]
 ```
-This will run the program ...
-
 ## Bugs
-
-## Extra Credit
+- None known.
 
 ## Considerations
+- Github Copilot helped with syntax formatting and documentation
+- Google Gemini helped with documentation and help with architecture/concepts of project
